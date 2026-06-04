@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Developer Integration Kits | ZPCB Framework</title>
+    <style>
+        /* Colorway derived precisely from Reveritas White Logo_3.jpg */
+        :root {
+            --bg-color-top: #0e1e35;
+            --bg-color-bottom: #1c1441;
+            --surface-color: #1a233b;
+            --surface-accent: #242f52;
+            --code-bg: #090f1d;
+            --border-color: #313c54;
+            --text-primary: #e8e8e8;
+            --text-secondary: #adb6c4;
+            
+            /* Brand Gradient Highlights */
+            --accent-blue: #34c0f1;
+            --accent-purple: #8b5cf6;
+            
+            /* Code Highlighting Colors */
+            --code-key: #7dd3fc;
+            --code-string: #34c0f1;
+            --code-boolean: #f43f5e;
+            --code-number: #fbbf24;
+
+            --font-serif: 'Playfair Display', Georgia, Cambria, "Times New Roman", Times, serif;
+            --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            --font-mono: 'JetBrains Mono', 'Fira Code', Courier, monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: linear-gradient(to bottom, var(--bg-color-top), var(--bg-color-bottom));
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            line-height: 1.7;
+            padding: 4rem 2rem;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 950px;
+            width: 100%;
+        }
+
+        header {
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 2.5rem;
+            margin-bottom: 4rem;
+            text-align: center;
+        }
+
+        .subtitle {
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.25em;
+            color: var(--accent-blue);
+            margin-bottom: 0.75rem;
+        }
+
+        h1 {
+            font-family: var(--font-serif);
+            font-size: 2.5rem;
+            font-weight: 400;
+            letter-spacing: -0.02em;
+            line-height: 1.2;
+            color: var(--text-primary);
+        }
+
+        p {
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+            font-size: 1.05rem;
+            text-align: justify;
+        }
+
+        h2 {
+            font-family: var(--font-serif);
+            font-size: 1.65rem;
+            font-weight: 400;
+            color: var(--text-primary);
+            margin-top: 4rem;
+            margin-bottom: 1.25rem;
+            letter-spacing: -0.01em;
+            border-left: 3px solid var(--accent-purple);
+            padding-left: 1rem;
+        }
+
+        h3 {
+            font-family: var(--font-sans);
+            font-size: 1.15rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-top: 2.5rem;
+            margin-bottom: 0.75rem;
+        }
+
+        strong {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        /* Callout Box Style */
+        .policy-quote {
+            background-color: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-left: 4px solid var(--accent-blue);
+            border-radius: 4px;
+            padding: 1.5rem 2rem;
+            margin: 2rem 0;
+            font-family: var(--font-serif);
+            font-size: 1.25rem;
+            text-align: center;
+            color: var(--text-primary);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Code Staging & Layout Blocks */
+        .code-window {
+            background-color: var(--code-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin: 1.5rem 0 2.5rem 0;
+            font-family: var(--font-mono);
+            font-size: 0.9rem;
+            overflow-x: auto;
+            box-shadow: 0 6px 30px rgba(0, 0, 0, 0.4);
+        }
+
+        .code-window-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(49, 60, 84, 0.5);
+            padding-bottom: 0.75rem;
+            margin-bottom: 1rem;
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .code-dots {
+            display: flex;
+            gap: 6px;
+        }
+
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background-color: var(--border-color);
+        }
+        .dot.red { background-color: #ef4444; }
+        .dot.yellow { background-color: #f59e0b; }
+        .dot.green { background-color: #10b981; }
+
+        pre {
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .k { color: var(--code-key); }
+        .s { color: var(--code-string); }
+        .b { color: var(--code-boolean); }
+        .n { color: var(--code-number); }
+
+        /* Architectural CSS Grid Flowchart Block */
+        .diagram-box {
+            background-color: rgba(14, 30, 53, 0.5);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 3rem 2rem;
+            margin: 2.5rem 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .node {
+            background-color: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 1.25rem 2rem;
+            width: 340px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .node-title {
+            font-family: var(--font-mono);
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            letter-spacing: 0.05em;
+            margin-bottom: 0.5rem;
+        }
+
+        .node ol {
+            text-align: left;
+            padding-left: 1.2rem;
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+        }
+
+        .node ol li {
+            margin-bottom: 0.25rem;
+        }
+
+        .node.proxy {
+            border-top: 3px solid var(--accent-blue);
+            width: 400px;
+        }
+
+        .node.app {
+            border-top: 3px solid var(--accent-purple);
+        }
+
+        .link-arrow {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 1rem 0;
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            font-family: var(--font-mono);
+        }
+
+        .link-arrow span {
+            color: var(--accent-blue);
+            font-size: 1.2rem;
+        }
+
+        /* Table Architecture Layout */
+        .table-container {
+            width: 100%;
+            overflow-x: auto;
+            margin: 2.5rem 0;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.95rem;
+        }
+
+        th {
+            background-color: var(--surface-accent);
+            color: var(--text-primary);
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            padding: 1.25rem;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        td {
+            padding: 1.25rem;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            vertical-align: top;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:nth-child(even) {
+            background-color: rgba(26, 35, 59, 0.4);
+        }
+
+        td code {
+            font-family: var(--font-mono);
+            color: var(--accent-blue);
+            font-size: 0.88rem;
+            background-color: var(--code-bg);
+            padding: 0.2rem 0.4rem;
+            border-radius: 4px;
+            border: 1px solid rgba(49, 60, 84, 0.6);
+        }
+
+        /* 3-Column Grid Patterns */
+        .blueprint-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+            margin: 2.5rem 0;
+        }
+
+        .blueprint-card {
+            background-color: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 1.5rem;
+        }
+
+        .blueprint-card h4 {
+            font-family: var(--font-sans);
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.75rem;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.5rem;
+        }
+
+        .blueprint-card p {
+            font-size: 0.92rem;
+            line-height: 1.6;
+            margin-bottom: 0;
+        }
+
+        /* Step Stepper Layout Component */
+        .stepper-container {
+            margin: 3rem 0;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .step-row {
+            display: flex;
+            background-color: rgba(26, 35, 59, 0.3);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .step-num {
+            background-color: var(--surface-accent);
+            color: var(--accent-blue);
+            font-family: var(--font-mono);
+            font-size: 1.5rem;
+            font-weight: 700;
+            padding: 1.5rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-right: 1px solid var(--border-color);
+            min-width: 80px;
+        }
+
+        .step-body {
+            padding: 1.5rem;
+            flex-grow: 1;
+        }
+
+        .step-body h4 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .step-body p {
+            font-size: 0.95rem;
+            margin-bottom: 0;
+        }
+
+        .step-note {
+            margin-top: 0.75rem;
+            font-size: 0.88rem !important;
+            color: var(--text-secondary);
+            border-left: 2px solid var(--accent-purple);
+            padding-left: 0.75rem;
+            font-style: italic;
+        }
+
+        .summary-banner {
+            background: linear-gradient(135deg, var(--surface-color) 0%, rgba(26, 35, 59, 0.4) 100%);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 1.25rem 2rem;
+            text-align: center;
+            font-family: var(--font-mono);
+            font-size: 0.9rem;
+            color: var(--text-primary);
+        }
+
+        .summary-banner span {
+            color: var(--accent-blue);
+        }
+
+        .notice-box {
+            background-color: rgba(139, 92, 246, 0.08);
+            border: 1px solid rgba(139, 92, 246, 0.2);
+            padding: 1.25rem;
+            border-radius: 6px;
+            margin: 2rem 0;
+            font-size: 0.95rem;
+        }
+
+        footer {
+            margin-top: 6rem;
+            border-top: 1px solid var(--border-color);
+            padding-top: 2rem;
+            text-align: center;
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            letter-spacing: 0.3em;
+            color: var(--text-secondary);
+            line-height: 1.8;
+        }
+
+        footer span {
+            color: var(--accent-blue);
+        }
+
+        @media (max-width: 900px) {
+            body { padding: 2rem 1rem; }
+            .blueprint-grid { grid-template-columns: 1fr; }
+            .step-row { flex-direction: column; }
+            .step-num { border-right: none; border-bottom: 1px solid var(--border-color); padding: 1rem; }
+            .node.proxy { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <div class="subtitle">Zero-Persistence Cryptographic Boundary Framework</div>
+            <h1>Developer Integration Kits</h1>
+        </header>
+
+        <main>
+            <p>This document provides the integration reference for engineering teams deploying the ZPCB inline reverse proxy. It covers the policy-as-infrastructure model, the boundary policy schema, evidence generation and trust-state certification, the architectural blueprint, and the four-step developer onboarding path.</p>
+
+            <section>
+                <h2>Policy-as-Infrastructure</h2>
+                <p>Traditional security architectures frequently rely on procedural controls, employee training, and manual compliance enforcement. ZPCB converts these expectations into executable infrastructure. This eliminates dependency on manual processes and ensures that trust-state requirements are applied consistently across all transactions regardless of operator, environment, or volume.</p>
+                
+                <div class="policy-quote">
+                    "If a policy exists, it is enforced. If a policy cannot be enforced, it is not considered a valid control."
+                </div>
+            </section>
+
+            <section>
+                <h2>Trust-State Output</h2>
+                <p>Every successfully processed transaction returns a structured trust-state record. The <code>recipient_identity_ref</code> field was added to the original specification to satisfy ITAR and DFARS destination traceability requirements—the destination of a controlled artifact is as auditable as the action taken upon it.</p>
+
+                <div class="code-window">
+                    <div class="code-window-header">
+                        <div class="code-dots"><div class="dot red"></div><div class="dot yellow"></div><div class="dot green"></div></div>
+                        <span>trust_state_output.json</span>
+                    </div>
+                    <pre><code>{
+  <span class="k">"trust_state"</span>: <span class="s">"verified"</span>,
+  <span class="k">"policy_version"</span>: <span class="s">"2026.1.0"</span>,
+  <span class="k">"transformation_result"</span>: <span class="s">"success"</span>,
+  <span class="k">"cio_eligible"</span>: <span class="b">true</span>,
+  <span class="k">"recipient_identity_ref"</span>: <span class="s">"supplier:exodus-aerospace:node-7"</span>,
+  <span class="k">"evidence_hash"</span>: <span class="s">"sha256:a3f9...c812"</span>
+}</code></pre>
+                </div>
+            </section>
+
+            <section>
+                <h2>Transformation Policy Schema</h2>
+                <p>To make the policy schema entirely deterministic and enforceable by an edge gateway, data-stripping and metadata perturbation rules are expressed as a concrete, declarative JSON specification. This configuration file tells the data plane's ingress engine exactly how to intercept the payload in volatile memory, execute purge vectors immediately, inject artificial jitter into transmission telemetry, and pass a completely sanitized transaction context to the backend without allowing a single bit to touch persistent storage.</p>
+
+                <div class="code-window">
+                    <div class="code-window-header">
+                        <div class="code-dots"><div class="dot red"></div><div class="dot yellow"></div><div class="dot green"></div></div>
+                        <span>boundary_policy_schema.json</span>
+                    </div>
+                    <pre><code>{
+  <span class="k">"boundary_policy_id"</span>: <span class="s">"zpcb-ingress-edge-v1"</span>,
+  <span class="k">"schema_version"</span>: <span class="s">"2026.1.0"</span>,
+  <span class="k">"workspace"</span>: {
+    <span class="k">"execution_substrate"</span>: <span class="s">"volatile_ram_only"</span>,
+    <span class="k">"zero_persistence_enforced"</span>: <span class="b">true</span>
+  },
+  <span class="k">"ingress_transformation_rules"</span>: {
+    <span class="k">"data_stripping"</span>: [
+      {
+        <span class="k">"field_selector"</span>: <span class="s">"request.body.identity.pii_identifiers"</span>,
+        <span class="k">"action"</span>: <span class="s">"strip_and_purge"</span>,
+        <span class="k">"eviction_priority"</span>: <span class="s">"immediate_flush"</span>,
+        <span class="k">"fallback"</span>: <span class="s">"abort_transaction"</span>
+      },
+      {
+        <span class="k">"field_selector"</span>: <span class="s">"request.headers.authorization_tokens"</span>,
+        <span class="k">"action"</span>: <span class="s">"ephemeral_tokenize"</span>,
+        <span class="k">"allocation_ttl_ms"</span>: <span class="n">15000</span>,
+        <span class="k">"cryptographic_salt"</span>: <span class="s">"volatile_session_entropy"</span>
+      }
+    ],
+    <span class="k">"metadata_perturbation"</span>: [
+      {
+        <span class="k">"telemetry_target"</span>: <span class="s">"request.network.ingress_timestamp"</span>,
+        <span class="k">"perturbation_method"</span>: <span class="s">"jitter_fuzz"</span>,
+        <span class="k">"variance_range_ms"</span>: <span class="n">250</span>,
+        <span class="k">"noise_injection"</span>: <span class="b">true</span>
+      },
+      {
+        <span class="k">"telemetry_target"</span>: <span class="s">"request.network.origin_ip"</span>,
+        <span class="k">"perturbation_method"</span>: <span class="s">"boundary_mask"</span>,
+        <span class="k">"synthetic_egress_subnet"</span>: <span class="s">"10.0.99.0/24"</span>
+      }
+    ],
+    <span class="k">"runtime_assurance"</span>: {
+      <span class="k">"fail_state"</span>: <span class="s">"fail_closed_rigid"</span>,
+      <span class="k">"memory_zeroization_on_alloc_failure"</span>: <span class="b">true</span>
+    }
+  }
+}</code></pre>
+                </div>
+            </section>
+
+            <section>
+                <h2>Proxy Architecture</h2>
+                <p>The ZPCB inline reverse proxy operates as a cryptographic boundary layer between untrusted inbound traffic and the protected application instance. The diagram below represents the canonical request flow through the boundary:</p>
+
+                <div class="diagram-box">
+                    <div class="link-arrow"><span>▼</span> (Mutually Authenticated TLS)</div>
+                    
+                    <div class="node proxy">
+                        <div class="node-title">ZPCB INLINE REVERSE PROXY</div>
+                        <ol>
+                            <li>Ingests network packet into RAM</li>
+                            <li>Evaluates JSON Boundary Schema</li>
+                            <li>Strips raw PII / Perturbs Metadata</li>
+                            <li>Signs sanitized transaction token</li>
+                            <li>Appends recipient_identity_ref</li>
+                        </ol>
+                    </div>
+                    
+                    <div class="link-arrow"><span>▼</span> (Cleartext Loopback / Unix Domain Socket)</div>
+                    
+                    <div class="node app">
+                        <div class="node-title">EXISTING APPLICATION INSTANCE</div>
+                        <div style="font-size: 0.82rem; color: var(--text-secondary); text-align: center;">(Processes sanitized, safe data payload)</div>
+                    </div>
+                </div>
+            </section>
+
+            <section>
+                <h2>Evidence Generation and Trust-State Certification</h2>
+                <p>Every transformation event performed by the ZPCB boundary may optionally generate a cryptographically verifiable evidence record. Rather than storing the original payload, the platform records specific metadata fields to satisfy compliance layers:</p>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Evidence Field</th>
+                                <th>Description</th>
+                                <th>Audit Relevance</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>policy_version</code></td>
+                                <td>Version of the boundary schema executed</td>
+                                <td>Proves policy currency at time of transaction</td>
+                            </tr>
+                            <tr>
+                                <td><code>transformation_result</code></td>
+                                <td>Outcome of all ingress transformation rules</td>
+                                <td>Confirms stripping and perturbation completed</td>
+                            </tr>
+                            <tr>
+                                <td><code>cio_eligible</code></td>
+                                <td>Whether the transaction qualifies for CIO issuance</td>
+                                <td>Flags records for downstream certification</td>
+                            </tr>
+                            <tr>
+                                <td><code>execution_timestamp</code></td>
+                                <td>Precise time of transformation execution</td>
+                                <td>ITAR/DFARS timestamp requirement</td>
+                            </tr>
+                            <tr>
+                                <td><code>control_plane_auth_state</code></td>
+                                <td>Authorization state issued by the control plane</td>
+                                <td>Proves request was individually validated</td>
+                            </tr>
+                            <tr>
+                                <td><code>evidence_hash</code></td>
+                                <td>Cryptographic integrity proof of the sanitized record</td>
+                                <td>Tamper detection across audit chain</td>
+                            </tr>
+                            <tr>
+                                <td><code>trust_state_outcome</code></td>
+                                <td>Final trust-state classification of the transaction</td>
+                                <td>CIO eligibility determination</td>
+                            </tr>
+                            <tr>
+                                <td><code>recipient_identity_ref</code></td>
+                                <td>Cryptographically verified identity of the receiving party</td>
+                                <td>ITAR/DFARS destination traceability</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <p>These evidence artifacts form the basis of two distinct certifications:</p>
+                <ul>
+                    <li style="margin-left: 1.5rem; margin-bottom: 0.5rem; color: var(--text-secondary);"><strong>CIO-O (Certificate of Internal Omission)</strong> proves that sensitive information was removed, transformed, or protected without retaining the original data itself.</li>
+                    <li style="margin-left: 1.5rem; margin-bottom: 0.5rem; color: var(--text-secondary);"><strong>CIO-A (Certificate of Integrity Authorization)</strong> proves that an approved revision was released to a verified recipient under a valid, timestamped control-plane authorization.</li>
+                </ul>
+
+                <div class="notice-box">
+                    <strong style="color: var(--accent-purple); font-family: var(--font-mono); font-size: 0.85rem; text-transform: uppercase; display: block; margin-bottom: 0.5rem;">Note on terminology</strong>
+                    <p style="font-size: 0.92rem; margin-bottom: 0; text-align: justify;">CIO-O and CIO-A are distinct instruments. Using a single CIO acronym across both concepts creates ambiguity in cross-document reference and in audit submissions. All integration implementations and downstream documentation should use the qualified suffixes consistently.</p>
+                </div>
+            </section>
+
+            <section>
+                <h2>Architectural Blueprint Breakdown</h2>
+                <div class="blueprint-grid">
+                    <div class="blueprint-card">
+                        <h4>Zero Infrastructure Churn</h4>
+                        <p>The existing application tier requires no modifications to its internal business logic. It continues to listen for inbound payloads exactly as it does today, protected by a hardened cryptographic boundary layer that filters toxic persistence liabilities before they cross the threshold.</p>
+                    </div>
+                    <div class="blueprint-card">
+                        <h4>Request Access Control</h4>
+                        <p>By validating identity-bearing headers on a strict request-by-request basis through the control plane—rather than establishing persistent, long-lived network trust zones—the platform eliminates the threat of lateral movement through implicit authorization.</p>
+                    </div>
+                    <div class="blueprint-card">
+                        <h4>Volatile Isolation</h4>
+                        <p>Because the proxy strips and processes telemetry inside a non-persistent, volatile RAM environment, an adversary who compromises the data path finds an empty shell. There are no data stores or long-term cryptographic credentials at rest to steal or hold for ransom.</p>
+                    </div>
+                </div>
+            </section>
+
+            <section>
+                <h2>Developer Onboarding Path</h2>
+                <p>The following four steps describe the complete integration sequence for bringing a ZPCB inline reverse proxy into an existing application environment. The sequence is designed to minimize deployment friction while establishing full trust-state coverage from the first transaction.</p>
+
+                <div class="stepper-container">
+                    <div class="step-row">
+                        <div class="step-num">01</div>
+                        <div class="step-body">
+                            <h4>Deploy the Proxy</h4>
+                            <p>Deploy the ZPCB inline reverse proxy as a sidecar container or network appliance inline with your application's inbound traffic path. No changes to application business logic are required at this stage.</p>
+                        </div>
+                    </div>
+
+                    <div class="step-row">
+                        <div class="step-num">02</div>
+                        <div class="step-body">
+                            <h4>Route Application Traffic</h4>
+                            <p>Point inbound traffic through the proxy. The application continues to listen on its existing interface; the proxy intercepts, transforms, and forwards sanitized payloads on its behalf.</p>
+                            <div class="step-note">
+                                Note: Applications that generate their own outbound audit logs, transmit directly to PLM systems, or hold session state may require configuration of outbound integration endpoints to maintain continuity.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="step-row">
+                        <div class="step-num">03</div>
+                        <div class="step-body">
+                            <h4>Configure the Boundary Policy Schema</h4>
+                            <p>Define your ingress transformation rules in the declarative JSON schema. Specify data-stripping selectors, metadata perturbation rules, ephemeral tokenization TTLs, and fail-state behavior. The schema is version-controlled and auditable.</p>
+                        </div>
+                    </div>
+
+                    <div class="step-row">
+                        <div class="step-num">04</div>
+                        <div class="step-body">
+                            <h4>Connect to the Control Plane</h4>
+                            <p>Register the proxy instance with the ZPCB control plane. The control plane begins issuing ephemeral policy grants, evaluating trust-state on each request, and generating evidence records eligible for CIO-O (Certificate of Internal Omission) and CIO-A (Certificate of Integrity Authorization) issuance.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="summary-banner">
+                    Zero infrastructure churn on the application side. <span>Full cryptographic boundary coverage from transaction one.</span>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            REVERITAS &middot; POWERED BY ZPCB &middot; <span>DEVELOPER INTEGRATION KITS</span>
+        </footer>
+    </div>
+
+</body>
+</html>
